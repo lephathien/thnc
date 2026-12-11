@@ -1,4 +1,5 @@
 (() => {
+const pageBase = location.hostname === 'lephathien.github.io' ? 'https://raw.githubusercontent.com/lephathien/thnc/b2dc215531c1bca0cd8300ea04bc3c717be1c050/thuc-hanh/trang/' : 'thuc-hanh/trang/';
  const byId = id => document.getElementById('practice-' + id);
  const grid = byId('grid'), catalog = byId('catalog'), reader = byId('reader');
  const W = 1199, H = 1696, PNG_W = 2700;
@@ -22,9 +23,9 @@
      const fig = document.createElement('figure'), im = new Image(), cap = document.createElement('figcaption');
      im.width = W; im.height = H; im.alt = doc.name + ' · trang ' + (k + 1);
      im.loading = k < 2 ? 'eager' : 'lazy'; im.decoding = 'async'; im.draggable = false;
-     im.srcset = 'thuc-hanh/trang/' + id + '.webp ' + W + 'w, thuc-hanh/trang/' + id + '.png ' + PNG_W + 'w';
-     im.src = 'thuc-hanh/trang/' + id + '.png';
-     im.onerror = () => { if (!im.dataset.retry) { im.dataset.retry = 1; im.removeAttribute('srcset'); im.src = 'thuc-hanh/trang/' + id + '.webp'; } };
+     im.srcset = pageBase + id + '.webp ' + W + 'w, thuc-hanh/trang/' + id + '.png ' + PNG_W + 'w';
+     im.src = pageBase + id + '.png';
+     im.onerror = () => { if (!im.dataset.retry) { im.dataset.retry = 1; im.removeAttribute('srcset'); im.src = pageBase + id + '.webp'; } };
      im.oncontextmenu = e => e.preventDefault();
      cap.textContent = 'Trang ' + (k + 1) + ' / ' + doc.pages.length;
      fig.append(im, cap); return fig;

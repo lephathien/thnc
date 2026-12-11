@@ -13,6 +13,7 @@
 </script>
 <header><h1 id="title">Tài liệu thực hành</h1><nav><label>Trang <select id="pages"></select></label><button id="zoom" aria-pressed="false">Phóng to</button></nav></header>
 <main id="paper"></main><script src="danh-muc.js"></script><script>
+const pageBase = location.hostname === 'lephathien.github.io' ? 'https://raw.githubusercontent.com/lephathien/thnc/b2dc215531c1bca0cd8300ea04bc3c717be1c050/thuc-hanh/trang/' : 'trang/';
 const params=new URLSearchParams(location.search);
 const exam=practiceExams.find(e=>e.group===params.get('group') && e.name===params.get('exam'));
 const doc=exam?.docs[params.get('doc')];
@@ -27,7 +28,7 @@ if(doc?.pages){
    const [w,h]=sizes[key] || [2700, 3819];
    img.width=w; img.height=h; img.style.height='auto';
    img.loading=i?'lazy':'eager'; img.draggable=false;
-   img.alt=name+' · Trang '+(i+1); img.src='trang/'+key+'.png';
+   img.alt=name+' · Trang '+(i+1); img.src=pageBase+key+'.png';
    return img;
  });
  el('paper').append(...sheets);
