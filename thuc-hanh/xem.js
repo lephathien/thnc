@@ -23,7 +23,7 @@ const pageBase = location.hostname === 'lephathien.github.io' ? 'https://raw.git
      const fig = document.createElement('figure'), im = new Image(), cap = document.createElement('figcaption');
      im.width = W; im.height = H; im.alt = doc.name + ' · trang ' + (k + 1);
      im.loading = k < 2 ? 'eager' : 'lazy'; im.decoding = 'async'; im.draggable = false;
-     im.srcset = pageBase + id + '.webp ' + W + 'w, thuc-hanh/trang/' + id + '.png ' + PNG_W + 'w';
+     im.srcset = pageBase + id + '.webp ' + W + 'w, ' + pageBase + id + '.png ' + PNG_W + 'w';
      im.src = pageBase + id + '.png';
      im.onerror = () => { if (!im.dataset.retry) { im.dataset.retry = 1; im.removeAttribute('srcset'); im.src = pageBase + id + '.webp'; } };
      im.oncontextmenu = e => e.preventDefault();
