@@ -1,0 +1,52 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tài liệu thực hành</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#14283c;font:16px system-ui,sans-serif}header{position:sticky;z-index:1;top:0;background:white;padding:10px 3vw;border-bottom:1px solid #cbd4df;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:1rem;margin:0}nav{display:flex;gap:8px;align-items:center}button,select{padding:7px;border-radius:6px;background:white;border:1px solid #bcc8d6;color:inherit;font:inherit}img{display:block;width:min(100%,1200px);margin:12px auto;user-select:none}body.zoom img{width:1350px}button[aria-pressed=true]{background:#dceafa}@media print{body{display:none}}</style>
+<script>
+(function(){
+ function ok(e){var t=e.target&&e.target.tagName;return t==='INPUT'||t==='TEXTAREA';}
+ document.addEventListener('contextmenu',function(e){e.preventDefault();});
+ document.addEventListener('dragstart',function(e){e.preventDefault();});
+ document.addEventListener('keydown',function(e){
+  var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(k==='f12'||(c&&e.shiftKey&&'ijcks'.indexOf(k)>-1)||(c&&e.altKey&&'iju'.indexOf(k)>-1)||(c&&(k==='u'||k==='s'||(k==='p'&&!ok(e))))){e.preventDefault();e.stopPropagation();return false;}
+ },true);
+})();
+</script>
+<header><h1 id="title">Tài liệu thực hành</h1><nav><label>Trang <select id="pages"></select></label><button id="zoom" aria-pressed="false">Phóng to</button></nav></header>
+<main id="paper"></main><script src="danh-muc.js"></script><script>
+const params=new URLSearchParams(location.search);
+const exam=practiceExams.find(e=>e.group===params.get('group') && e.name===params.get('exam'));
+const doc=exam?.docs[params.get('doc')];
+const el=id=>document.getElementById(id);
+if(doc?.pages){
+ const name=doc.name.replace(/^Đáp án /,'Hướng dẫn ')+' · '+(params.get('ten')||exam.name.toUpperCase()+' · '+exam.group.toUpperCase());
+ document.title=el('title').textContent=name;
+ el('pages').replaceChildren(...doc.pages.map((_,i)=>new Option((i+1)+' / '+doc.pages.length,i)));
+ const sizes={};
+ const sheets=doc.pages.map((key,i)=>{
+   const img=document.createElement('img');
+   const [w,h]=sizes[key] || [2700, 3819];
+   img.width=w; img.height=h; img.style.height='auto';
+   img.loading=i?'lazy':'eager'; img.draggable=false;
+   img.alt=name+' · Trang '+(i+1); img.src='trang/'+key+'.png';
+   return img;
+ });
+ el('paper').append(...sheets);
+ const header=document.querySelector('header');
+ function updatePage(){
+   const top=header.getBoundingClientRect().bottom+16;
+   const next=sheets.findIndex(img=>img.getBoundingClientRect().bottom>top);
+   el('pages').selectedIndex=next<0?sheets.length-1:next;
+ }
+ function jump(i){
+   window.scrollBy(0,sheets[i].getBoundingClientRect().top-header.offsetHeight-12);
+ }
+ window.addEventListener('scroll',updatePage,{passive:true});
+ el('pages').onchange=()=>jump(el('pages').selectedIndex);
+ el('zoom').onclick=()=>{
+   const i=el('pages').selectedIndex;
+   el('zoom').setAttribute('aria-pressed',document.body.classList.toggle('zoom'));
+   jump(i);
+ };
+ el('paper').oncontextmenu=el('paper').ondragstart=e=>e.preventDefault();
+}else{el('title').textContent='Không tìm thấy tài liệu. Hãy mở lại từ danh sách đề.';document.querySelector('nav').hidden=true;el('paper').hidden=true}
+</script></html>
