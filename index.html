@@ -1807,6 +1807,8 @@ kbd {
  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
  function expected(){var d=new Date();return d.getDate()+d.getMonth()+1;}
  function open(){gate.remove();document.documentElement.style.overflow='';}
+ const requirePassword = false;
+ if (!requirePassword) { open(); return; }
  try{if(sessionStorage.getItem('huit_gate')===today()){open();return;}}catch(e){}
  document.documentElement.style.overflow='hidden';
  setTimeout(function(){inp.focus();},50);
