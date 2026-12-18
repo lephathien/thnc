@@ -1792,37 +1792,17 @@ kbd {
  },true);
 })();
 </script>
-<div id="pwGate" style="position:fixed;inset:0;z-index:2147483647;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif">
+<style>#pwGate{border:none;border-radius:16px;padding:0}#pwGate::backdrop{background:#0f172aaa}</style>
+<dialog id="pwGate" aria-label="Mở trắc nghiệm">
 <form id="pwForm" autocomplete="off" style="background:#fff;border-radius:16px;padding:28px 26px;width:min(92vw,360px);box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center">
 <div style="font-size:2rem">🔒</div>
-<h2 style="margin:6px 0 4px;font-size:1.25rem;color:#0f172a">Nhập mật khẩu để vào</h2>
+<h2 style="margin:6px 0 4px;font-size:1.25rem;color:#0f172a">Mật khẩu trắc nghiệm</h2>
 <p style="margin:0 0 16px;color:#64748b;font-size:.92rem">Mật khẩu gồm 2 chữ số</p>
-<input id="pwInput" type="password" inputmode="numeric" maxlength="4" autofocus aria-label="Mật khẩu" style="width:100%;box-sizing:border-box;font-size:1.4rem;text-align:center;letter-spacing:.4em;padding:10px;border:2px solid #cbd5e1;border-radius:10px;outline:none">
+<input id="pwInput" type="password" inputmode="numeric" maxlength="2" autofocus aria-label="Mật khẩu" style="width:100%;box-sizing:border-box;font-size:1.4rem;text-align:center;letter-spacing:.4em;padding:10px;border:2px solid #cbd5e1;border-radius:10px;outline:none">
 <div id="pwErr" style="color:#dc2626;min-height:1.4em;margin:8px 0;font-size:.9rem" role="alert"></div>
 <button type="submit" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:1rem;font-weight:600;cursor:pointer">Vào</button>
-</form></div>
-<script>
-(function(){
- var gate=document.getElementById('pwGate'),form=document.getElementById('pwForm'),inp=document.getElementById('pwInput'),err=document.getElementById('pwErr');
- function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
- function expected(){var d=new Date();return d.getDate()+d.getMonth()+1;}
- function open(){gate.remove();document.documentElement.style.overflow='';}
- const requirePassword = false;
- if (!requirePassword) { open(); return; }
- try{if(sessionStorage.getItem('huit_gate')===today()){open();return;}}catch(e){}
- document.documentElement.style.overflow='hidden';
- setTimeout(function(){inp.focus();},50);
- form.addEventListener('submit',function(e){
-  e.preventDefault();
-  var v=inp.value.trim();
-  if(/^\d{1,2}$/.test(v)&&parseInt(v,10)===expected()){
-   try{sessionStorage.setItem('huit_gate',today());}catch(e){}
-   open();
-  }else{err.textContent='Sai mật khẩu, thử lại.';inp.value='';inp.focus();}
- });
-})();
-</script>
-
+<button type="button" id="pwCancel" style="margin-top:14px;border:none;background:white;color:#2563eb;cursor:pointer">Quay lại thực hành</button>
+</form></dialog>
   <!-- Top Navigation Header -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -1881,7 +1861,7 @@ kbd {
             <div class="hero-eyebrow">Hệ thống luyện thi trực tuyến</div>
             <h1>Kho Đề Trắc Nghiệm Tin Học Nâng Cao</h1>
             <p class="hero-desc">
-              Luyện tập với <strong>26 đề thi</strong> gồm 8 đề nén LTNC, 5 đề bổ sung năm 2025 và 13 đề chuẩn.
+              Luyện tập với <strong>26 đề thi</strong> gồm 8 đề nén LTNC, 5 đề bổ sung năm 2025 và 13 đề chuẩn, cùng 3 ngân hàng câu hỏi.
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-lg" id="heroQuickMockBtn" type="button">
@@ -1895,7 +1875,7 @@ kbd {
           <div class="hero-stats" id="heroStatsGrid">
             <div class="stat-box">
               <div class="stat-num" id="statTotalExams">--</div>
-              <div class="stat-label">Đề trắc nghiệm</div>
+              <div class="stat-label">Đề và ngân hàng</div>
             </div>
             <div class="stat-box">
               <div class="stat-num" id="statTotalQuestions">--</div>
@@ -1919,6 +1899,7 @@ kbd {
             <button class="pill" data-cat="de_nen_zmp" type="button">📦 Đề nén LTNC (.zip)</button>
             <button class="pill" data-cat="de_2025" type="button">🔥 Đề bổ sung 2025</button>
             <button class="pill" data-cat="de_chuan" type="button">📘 Bộ 13 đề chuẩn (Đề 1–13)</button>
+            <button class="pill" data-cat="ngan_hang" type="button">Ngân hàng câu hỏi</button>
             <button class="pill" data-cat="co_hinh" type="button">🖼️ Câu hỏi có hình ảnh</button>
             <button class="pill" data-cat="chuyen_de" type="button">🎯 Luyện theo chuyên đề</button>
           </div>
@@ -1987,6 +1968,7 @@ kbd {
               <label> nguồn trích câu hỏi</label>
               <select id="genSourcePool" class="form-select">
                 <option value="all_exams">Toàn bộ 26 Đề thi chính thức (8 Đề nén LTNC + 5 Đề 2025 + 13 Đề chuẩn)</option>
+                <option value="everything">Tất cả đề và ngân hàng câu hỏi</option>
                 <option value="only_zmp">Chỉ 8 Đề nén LTNC (.zip / .zmp)</option>
                 <option value="only_2025">Chỉ 5 Đề bổ sung 2025 (LT &amp; NC)</option>
               </select>
@@ -2444,7 +2426,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
 
   // Build lookup indexes & deduplicated question pool
   function indexDatabase(db) {
-    const exams = db.exams.filter(exam => exam.category !== "ngan_hang" && !exam.isZmpBank);
+    const exams = db.exams;
     const totalQuestions = exams.reduce((total, exam) => total + exam.questions.length, 0);
     state.db = { ...db, exams, totalExams: exams.length, totalQuestions };
     state.questionById.clear();
@@ -2475,7 +2457,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
   }
 
   function visibleHistory() {
-    return state.history.filter(entry => !entry.examId?.startsWith("bank_"));
+    return state.history;
   }
 
   function updateBadgesAndCounters() {
@@ -2509,11 +2491,45 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
     }
   }
 
-  const quizLocked = false;
+  let unlockedDay = "";
+  let requestedView = "catalog";
+
+  function quizDate() {
+    const now = new Date();
+    return now.toLocaleDateString("vi-VN");
+  }
+
+  function bindQuizGate() {
+    const gate = $("pwGate");
+    const input = $("pwInput");
+    $("pwCancel").onclick = () => gate.close();
+    gate.onclose = () => {
+      input.value = "";
+      $("pwErr").textContent = "";
+    };
+    $("pwForm").onsubmit = event => {
+      event.preventDefault();
+      const now = new Date();
+      const password = String(now.getDate() + now.getMonth() + 1).padStart(2, "0");
+      if (input.value !== password) {
+        $("pwErr").textContent = "Sai mật khẩu, thử lại.";
+        input.value = "";
+        input.focus();
+        return;
+      }
+      unlockedDay = quizDate();
+      gate.close();
+      switchView(requestedView);
+    };
+  }
 
   // View Switching
   function switchView(viewName) {
-    if (quizLocked) viewName = "practice";
+    if (viewName !== "practice" && unlockedDay !== quizDate()) {
+      requestedView = viewName;
+      $("pwGate").showModal();
+      return;
+    }
     if (state.currentView === "quiz" && viewName !== "quiz" && viewName !== "result") {
       stopTimer();
     }
@@ -2585,7 +2601,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
     } else if (state.catalogCategory === "all") {
       items = state.db.exams;
     } else if (state.catalogCategory === "de_nen_zmp") {
-      items = state.db.exams.filter((ex) => ex.category === "de_nen_zmp" || ex.isZmpBank);
+      items = state.db.exams.filter((ex) => ex.category === "de_nen_zmp");
     } else {
       items = state.db.exams.filter((ex) => ex.category === state.catalogCategory);
     }
@@ -3216,7 +3232,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
         (e) => e.category === "de_nen_zmp" || e.category === "de_2025" || e.category === "de_chuan"
       );
     } else if (poolType === "only_zmp") {
-      sourceExams = state.db.exams.filter((e) => e.category === "de_nen_zmp" || e.isZmpBank);
+      sourceExams = state.db.exams.filter((e) => e.category === "de_nen_zmp");
     } else if (poolType === "only_2025") {
       sourceExams = state.db.exams.filter((e) => e.category === "de_2025");
     }
@@ -3322,7 +3338,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
     const shown = matches.slice(0, limit);
     $("searchResultCount").textContent = normQ
       ? `Tìm thấy ${matches.length} câu hỏi khớp với "${rawQ.trim()}" (hiển thị ${shown.length} câu đầu)`
-      : `Đang hiển thị ${shown.length} / ${matches.length} câu hỏi không trùng lặp trong 26 đề. Nhập từ khóa để lọc nhanh.`;
+      : `Đang hiển thị ${shown.length} / ${matches.length} câu hỏi không trùng lặp trong các đề và ngân hàng. Nhập từ khóa để lọc nhanh.`;
 
     const listEl = $("searchResultsList");
     if (shown.length === 0) {
@@ -3764,17 +3780,8 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
     loadPersistedState();
     bindEvents();
 
-    if (quizLocked) {
-      document.querySelectorAll(".nav-tab:not([data-view=practice])").forEach(tab => {
-        tab.disabled = true;
-        tab.title = "Trắc nghiệm đang tạm khóa";
-        if (tab.dataset.view === "catalog") tab.lastElementChild.textContent = "Trắc nghiệm (tạm khóa)";
-        else tab.hidden = true;
-      });
-      switchView("practice");
-      return;
-    }
-    switchView("catalog");
+    bindQuizGate();
+    switchView("practice");
     if (window.QUIZ_DATABASE) {
       indexDatabase(window.QUIZ_DATABASE);
       renderCatalog();
