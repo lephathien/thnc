@@ -1861,7 +1861,7 @@ kbd {
             <div class="hero-eyebrow">Hệ thống luyện thi trực tuyến</div>
             <h1>Kho Đề Trắc Nghiệm Tin Học Nâng Cao</h1>
             <p class="hero-desc">
-              Luyện tập với <strong>26 đề thi</strong> gồm 8 đề nén LTNC, 5 đề bổ sung năm 2025 và 13 đề chuẩn, cùng 3 ngân hàng câu hỏi.
+              Luyện tập với <strong>26 đề thi</strong> gồm 8 đề nén LTNC, 5 đề bổ sung năm 2025 và 13 đề chuẩn.
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary btn-lg" id="heroQuickMockBtn" type="button">
@@ -1875,7 +1875,7 @@ kbd {
           <div class="hero-stats" id="heroStatsGrid">
             <div class="stat-box">
               <div class="stat-num" id="statTotalExams">--</div>
-              <div class="stat-label">Đề và ngân hàng</div>
+              <div class="stat-label">Đề trắc nghiệm</div>
             </div>
             <div class="stat-box">
               <div class="stat-num" id="statTotalQuestions">--</div>
@@ -1899,7 +1899,6 @@ kbd {
             <button class="pill" data-cat="de_nen_zmp" type="button">📦 Đề nén LTNC (.zip)</button>
             <button class="pill" data-cat="de_2025" type="button">🔥 Đề bổ sung 2025</button>
             <button class="pill" data-cat="de_chuan" type="button">📘 Bộ 13 đề chuẩn (Đề 1–13)</button>
-            <button class="pill" data-cat="ngan_hang" type="button">Ngân hàng câu hỏi</button>
             <button class="pill" data-cat="co_hinh" type="button">🖼️ Câu hỏi có hình ảnh</button>
             <button class="pill" data-cat="chuyen_de" type="button">🎯 Luyện theo chuyên đề</button>
           </div>
@@ -1968,7 +1967,6 @@ kbd {
               <label> nguồn trích câu hỏi</label>
               <select id="genSourcePool" class="form-select">
                 <option value="all_exams">Toàn bộ 26 Đề thi chính thức (8 Đề nén LTNC + 5 Đề 2025 + 13 Đề chuẩn)</option>
-                <option value="everything">Tất cả đề và ngân hàng câu hỏi</option>
                 <option value="only_zmp">Chỉ 8 Đề nén LTNC (.zip / .zmp)</option>
                 <option value="only_2025">Chỉ 5 Đề bổ sung 2025 (LT &amp; NC)</option>
               </select>
@@ -2426,7 +2424,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
 
   // Build lookup indexes & deduplicated question pool
   function indexDatabase(db) {
-    const exams = db.exams;
+    const exams = db.exams.filter(exam => exam.category !== "ngan_hang" && !exam.isZmpBank);
     const totalQuestions = exams.reduce((total, exam) => total + exam.questions.length, 0);
     state.db = { ...db, exams, totalExams: exams.length, totalQuestions };
     state.questionById.clear();
@@ -2457,7 +2455,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
   }
 
   function visibleHistory() {
-    return state.history;
+    return state.history.filter(entry => !entry.examId?.startsWith("bank_"));
   }
 
   function updateBadgesAndCounters() {
@@ -3338,7 +3336,7 @@ window.QUIZ_DATABASE = {"title": "Hệ Thống Trắc Nghiệm Tin Học Nâng C
     const shown = matches.slice(0, limit);
     $("searchResultCount").textContent = normQ
       ? `Tìm thấy ${matches.length} câu hỏi khớp với "${rawQ.trim()}" (hiển thị ${shown.length} câu đầu)`
-      : `Đang hiển thị ${shown.length} / ${matches.length} câu hỏi không trùng lặp trong các đề và ngân hàng. Nhập từ khóa để lọc nhanh.`;
+      : `Đang hiển thị ${shown.length} / ${matches.length} câu hỏi không trùng lặp trong 26 đề. Nhập từ khóa để lọc nhanh.`;
 
     const listEl = $("searchResultsList");
     if (shown.length === 0) {
